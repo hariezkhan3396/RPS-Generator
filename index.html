@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generator RPS – AI Powered</title>
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --ink-soft: #3d3d5c;
+    --paper: #f7f6f2;
+    --paper-warm: #edeae0;
+    --accent: #2d6a4f;
+    --accent-light: #52b788;
+    --accent-dim: #d8f3dc;
+    --rule: #c8c4b7;
+    --white: #ffffff;
+    --danger: #c1440e;
+    --warn: #d4820a;
+    --font-display: 'Georgia', 'Times New Roman', serif;
+    --font-body: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    --font-mono: 'Courier New', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--ink);
+    color: var(--white);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 3px solid var(--accent-light);
+  }
+  .logo-mark {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--accent-light);
+    letter-spacing: -0.5px;
+  }
+  header h1 {
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: #aaa;
+    letter-spacing: 0.03em;
+  }
+  .header-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    color: var(--accent-light);
+  }
+  .ai-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent-light);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* ── Layout ── */
+  .main-wrap {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    min-height: calc(100vh - 60px);
+  }
+
+  /* ── Left Panel ── */
+  .left-panel {
+    background: var(--white);
+    border-right: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    max-height: calc(100vh - 60px);
+    position: sticky;
+    top: 60px;
+  }
+
+  .panel-section {
+    border-bottom: 1px solid var(--rule);
+    padding: 1.25rem 1.5rem;
+  }
+  .panel-section:last-child { border-bottom: none; }
+
+  .section-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+  }
+
+  label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-bottom: 0.3rem;
+    margin-top: 0.75rem;
+  }
+  label:first-of-type { margin-top: 0; }
+
+  input[type="text"], input[type="number"], textarea, select {
+    width: 100%;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--rule);
+    border-radius: 5px;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    background: var(--paper);
+    color: var(--ink);
+    transition: border-color 0.15s;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--accent-light);
+    background: var(--white);
+  }
+  textarea { resize: vertical; min-height: 80px; }
+
+  .cpl-list { display: flex; flex-direction: column; gap: 0.5rem; }
+  .cpl-item {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+  .cpl-code {
+    flex-shrink: 0;
+    width: 60px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    font-family: var(--font-mono);
+  }
+  .cpl-text { flex: 1; font-size: 0.82rem; }
+  .btn-remove-cpl {
+    background: none;
+    border: none;
+    color: #bbb;
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+    padding: 2px 4px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .btn-remove-cpl:hover { color: var(--danger); background: #fef2ee; }
+
+  .btn-add {
+    margin-top: 0.5rem;
+    background: none;
+    border: 1px dashed var(--accent-light);
+    border-radius: 5px;
+    color: var(--accent);
+    cursor: pointer;
+    font-size: 0.8rem;
+    padding: 0.35rem 0.7rem;
+    width: 100%;
+    transition: background 0.15s;
+  }
+  .btn-add:hover { background: var(--accent-dim); }
+
+  .btn-generate {
+    width: 100%;
+    padding: 0.8rem;
+    background: var(--accent);
+    color: var(--white);
+    border: none;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.03em;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn-generate:hover:not(:disabled) { background: #1e5038; }
+  .btn-generate:active:not(:disabled) { transform: scale(0.98); }
+  .btn-generate:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* ── Right Panel ── */
+  .right-panel {
+    padding: 2rem;
+    overflow-y: auto;
+  }
+
+  .placeholder-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 60vh;
+    text-align: center;
+    color: var(--rule);
+  }
+  .placeholder-icon { font-size: 4rem; margin-bottom: 1rem; }
+  .placeholder-state h2 { font-size: 1.2rem; color: #bbb; font-weight: 400; }
+  .placeholder-state p { font-size: 0.85rem; color: #ccc; margin-top: 0.5rem; }
+
+  /* ── Loading ── */
+  .loading-overlay {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 60vh;
+    gap: 1.5rem;
+  }
+  .loading-overlay.active { display: flex; }
+  .spinner {
+    width: 40px; height: 40px;
+    border: 3px solid var(--rule);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-msg {
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    text-align: center;
+  }
+  .loading-step {
+    font-size: 0.78rem;
+    color: var(--accent-light);
+    font-style: italic;
+  }
+
+  /* ── RPS Output ── */
+  .rps-output { display: none; }
+  .rps-output.visible { display: block; }
+
+  .rps-header-card {
+    background: var(--ink);
+    color: var(--white);
+    border-radius: 8px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+  .rps-institution {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent-light);
+    margin-bottom: 0.5rem;
+  }
+  .rps-title {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+  .rps-subtitle { color: #aaa; font-size: 0.85rem; }
+  .rps-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .meta-item { }
+  .meta-key { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: #888; }
+  .meta-val { font-size: 0.9rem; font-weight: 600; color: var(--white); margin-top: 0.15rem; }
+
+  .section-card {
+    background: var(--white);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+  }
+  .section-card-head {
+    background: var(--paper-warm);
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .section-card-head h3 {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+  }
+  .section-tag {
+    font-size: 0.65rem;
+    background: var(--accent-dim);
+    color: var(--accent);
+    padding: 2px 6px;
+    border-radius: 10px;
+    font-weight: 700;
+    margin-left: auto;
+  }
+  .section-card-body { padding: 1.25rem; }
+
+  /* CPL display */
+  .cpl-display-item {
+    display: flex;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--paper-warm);
+  }
+  .cpl-display-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .cpl-badge {
+    flex-shrink: 0;
+    background: var(--accent);
+    color: var(--white);
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 12px;
+    height: fit-content;
+    margin-top: 2px;
+    font-family: var(--font-mono);
+  }
+  .cpl-desc { font-size: 0.85rem; line-height: 1.6; }
+
+  /* TB display */
+  .tb-item {
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--paper-warm);
+    font-size: 0.85rem;
+  }
+  .tb-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .tb-code {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 0.2rem;
+  }
+
+  /* Weekly table */
+  .week-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+  }
+  .week-table th {
+    background: var(--ink);
+    color: var(--white);
+    padding: 0.6rem 0.75rem;
+    text-align: left;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+  }
+  .week-table td {
+    padding: 0.65rem 0.75rem;
+    border-bottom: 1px solid var(--paper-warm);
+    vertical-align: top;
+  }
+  .week-table tr:last-child td { border-bottom: none; }
+  .week-table tr:nth-child(even) td { background: #fafaf8; }
+  .week-num {
+    font-weight: 700;
+    font-family: var(--font-mono);
+    color: var(--accent);
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+  .week-special td {
+    background: #fff8e1 !important;
+    font-weight: 600;
+    color: var(--warn);
+    text-align: center;
+  }
+
+  /* Eval table */
+  .eval-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  .eval-table th {
+    background: var(--ink);
+    color: var(--white);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .eval-table td {
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--paper-warm);
+  }
+  .eval-table tr:last-child td { border-bottom: none; }
+  .bobot-pill {
+    display: inline-block;
+    background: var(--accent-dim);
+    color: var(--accent);
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+  }
+
+  /* Reference list */
+  .ref-list { list-style: none; counter-reset: ref; }
+  .ref-list li {
+    counter-increment: ref;
+    display: flex;
+    gap: 0.6rem;
+    padding: 0.4rem 0;
+    font-size: 0.83rem;
+    border-bottom: 1px solid var(--paper-warm);
+  }
+  .ref-list li:last-child { border-bottom: none; }
+  .ref-list li::before {
+    content: counter(ref) ".";
+    flex-shrink: 0;
+    color: var(--accent);
+    font-weight: 700;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+
+  /* Error state */
+  .error-box {
+    background: #fef2ee;
+    border: 1px solid #f4b8a2;
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    color: var(--danger);
+    font-size: 0.85rem;
+    display: none;
+    margin-bottom: 1rem;
+  }
+  .error-box.visible { display: block; }
+
+  /* Action bar */
+  .action-bar {
+    display: none;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .action-bar.visible { display: flex; }
+  .btn-action {
+    padding: 0.45rem 1rem;
+    border-radius: 5px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid;
+    transition: all 0.15s;
+  }
+  .btn-action.primary {
+    background: var(--accent);
+    color: var(--white);
+    border-color: var(--accent);
+  }
+  .btn-action.primary:hover { background: #1e5038; }
+  .btn-action.secondary {
+    background: var(--white);
+    color: var(--ink-soft);
+    border-color: var(--rule);
+  }
+  .btn-action.secondary:hover { background: var(--paper); }
+
+  /* Tag chips */
+  .chip-list { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.35rem; }
+  .chip {
+    background: var(--accent-dim);
+    color: var(--accent);
+    font-size: 0.72rem;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    width: 100%;
+    height: 3px;
+    background: var(--paper-warm);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 0.5rem;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent-light);
+    border-radius: 2px;
+    transition: width 0.3s;
+    width: 0%;
+  }
+
+  .mode-toggle { display:flex; gap:0.25rem; }
+  .mode-btn {
+    font-size:0.68rem; padding:3px 8px; border-radius:4px; border:1px solid var(--rule);
+    background:none; cursor:pointer; color:var(--ink-soft); font-weight:600;
+    transition: all 0.15s;
+  }
+  .mode-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+
+  /* paste preview */
+  .parsed-cpl-item {
+    display:flex; gap:0.5rem; align-items:flex-start;
+    padding:0.4rem 0.5rem; border:1px solid var(--rule); border-radius:5px;
+    margin-bottom:0.35rem; background:var(--paper); font-size:0.82rem;
+  }
+  .parsed-cpl-badge {
+    flex-shrink:0; background:var(--accent); color:#fff;
+    font-size:0.7rem; font-weight:700; padding:2px 6px; border-radius:10px;
+    font-family:var(--font-mono); margin-top:2px; white-space:nowrap;
+  }
+
+
+    .main-wrap { grid-template-columns: 1fr; }
+    .left-panel { position: static; max-height: none; }
+    .rps-meta-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="logo-mark">RPS</span>
+  <h1>Generator Rencana Pembelajaran Semester · AI Powered</h1>
+  <div class="header-right">
+    <div class="ai-dot"></div>
+    Claude AI
+  </div>
+</header>
+
+<div class="main-wrap">
+
+  <!-- ── LEFT PANEL ── -->
+  <div class="left-panel">
+
+    <!-- Identitas Mata Kuliah -->
+    <div class="panel-section">
+      <div class="section-label">Identitas Mata Kuliah</div>
+
+      <label>Nama Mata Kuliah</label>
+      <input type="text" id="matkul_nama" placeholder="Contoh: Manajemen Strategi" value="">
+
+      <label>Nama Bahasa Inggris (opsional)</label>
+      <input type="text" id="matkul_nama_en" placeholder="Contoh: Strategic Management">
+
+      <label>Kode Mata Kuliah</label>
+      <input type="text" id="matkul_kode" placeholder="Contoh: MNA250802">
+
+      <label>SKS (format: total (teori-praktik))</label>
+      <input type="text" id="matkul_sks" placeholder="Contoh: 3 (1-2)" value="">
+
+      <label>Semester</label>
+      <input type="number" id="matkul_semester" placeholder="Contoh: 5" min="1" max="8" value="">
+
+      <label>Program Studi</label>
+      <input type="text" id="prodi" placeholder="Contoh: Manajemen Agribisnis">
+
+      <label>Jurusan / Institusi</label>
+      <input type="text" id="institusi" placeholder="Contoh: Politeknik Negeri Jember">
+
+      <label>Nama Dosen Pengampu</label>
+      <textarea id="dosen" rows="2" placeholder="Satu nama per baris"></textarea>
+
+      <label>Mata Kuliah Prasyarat</label>
+      <textarea id="prasyarat" rows="2" placeholder="Satu mata kuliah per baris (opsional)"></textarea>
+    </div>
+
+    <!-- CPL -->
+    <div class="panel-section">
+      <div class="section-label" style="display:flex;align-items:center;justify-content:space-between;">
+        <span>Capaian Pembelajaran Lulusan (CPL)</span>
+        <div class="mode-toggle">
+          <button class="mode-btn active" id="btn-mode-paste" onclick="switchMode('paste')">Tempel Sekaligus</button>
+          <button class="mode-btn" id="btn-mode-manual" onclick="switchMode('manual')">Satu per Satu</button>
+        </div>
+      </div>
+
+      <!-- MODE: PASTE -->
+      <div id="cpl-paste-mode">
+        <div style="font-size:0.77rem;color:#888;margin-bottom:0.5rem;">
+          Tempel semua CPL sekaligus. Format bebas, contoh:<br>
+          <code style="font-size:0.72rem;color:var(--accent);">CPL-1: Mampu mengelola...<br>CPL-2: Mampu menganalisis...</code>
+        </div>
+        <textarea id="cpl-paste-area" rows="7" placeholder="CPL-1: Mampu mengelola proses produksi...&#10;CPL-2: Mampu mengimplementasikan operasional...&#10;CPL-3: Mampu menganalisis kebutuhan pasar..."></textarea>
+        <button class="btn-add" style="margin-top:0.4rem;" onclick="parsePaste()">↳ Pisahkan otomatis →</button>
+        <div id="paste-preview" style="display:none;margin-top:0.6rem;"></div>
+      </div>
+
+      <!-- MODE: MANUAL -->
+      <div id="cpl-manual-mode" style="display:none;">
+        <div class="cpl-list" id="cpl-list">
+          <div class="cpl-item">
+            <input type="text" class="cpl-code" placeholder="CPL-1">
+            <textarea class="cpl-text" rows="2" placeholder="Deskripsi CPL..."></textarea>
+            <button class="btn-remove-cpl" onclick="removeCpl(this)" title="Hapus">×</button>
+          </div>
+        </div>
+        <button class="btn-add" onclick="addCpl()">+ Tambah CPL</button>
+      </div>
+    </div>
+
+    <!-- Bahan Kajian -->
+    <div class="panel-section">
+      <div class="section-label">Bahan Kajian / Topik</div>
+      <textarea id="bahan_kajian" rows="5" placeholder="Masukkan topik per baris, contoh:&#10;Teori dan Konsep Manajemen&#10;Analisis Lingkungan&#10;Perumusan Strategi"></textarea>
+      <label>Jumlah Minggu (selain UTS & UAS)</label>
+      <input type="number" id="jumlah_minggu" value="14" min="10" max="16">
+    </div>
+
+    <!-- Referensi -->
+    <div class="panel-section">
+      <div class="section-label">Daftar Referensi (opsional)</div>
+      <textarea id="referensi" rows="4" placeholder="Masukkan referensi per baris. Jika kosong, AI akan menyarankan referensi relevan."></textarea>
+    </div>
+
+    <!-- Generate -->
+    <div class="panel-section">
+      <button class="btn-generate" id="btn-generate" onclick="generateRPS()">
+        ✦ Generate RPS dengan AI
+      </button>
+      <div class="progress-bar" id="progress-bar" style="margin-top:0.75rem;">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── RIGHT PANEL ── -->
+  <div class="right-panel" id="right-panel">
+
+    <div class="placeholder-state" id="placeholder">
+      <div class="placeholder-icon">📋</div>
+      <h2>RPS akan tampil di sini</h2>
+      <p>Isi form di sebelah kiri, lalu klik <strong>Generate RPS dengan AI</strong></p>
+    </div>
+
+    <div class="loading-overlay" id="loading">
+      <div class="spinner"></div>
+      <div class="loading-msg">
+        <div id="loading-step-text">Menganalisis CPL dan mata kuliah…</div>
+        <div class="loading-step" id="loading-sub">Mohon tunggu sebentar</div>
+      </div>
+    </div>
+
+    <div class="error-box" id="error-box"></div>
+
+    <div class="action-bar" id="action-bar">
+      <button class="btn-action primary" onclick="printRPS()">🖨 Cetak / Simpan PDF</button>
+      <button class="btn-action secondary" onclick="copyRPS()">📋 Salin Teks</button>
+      <button class="btn-action secondary" onclick="resetAll()">↺ Reset</button>
+    </div>
+
+    <div class="rps-output" id="rps-output"></div>
+
+  </div>
+</div>
+
+<script>
+// ── State ──
+let cplCount = 1;
+let currentMode = 'paste'; // 'paste' | 'manual'
+let parsedCPLs = []; // from paste mode
+
+function switchMode(mode) {
+  currentMode = mode;
+  document.getElementById('cpl-paste-mode').style.display = mode === 'paste' ? '' : 'none';
+  document.getElementById('cpl-manual-mode').style.display = mode === 'manual' ? '' : 'none';
+  document.getElementById('btn-mode-paste').classList.toggle('active', mode === 'paste');
+  document.getElementById('btn-mode-manual').classList.toggle('active', mode === 'manual');
+}
+
+function parsePaste() {
+  const raw = document.getElementById('cpl-paste-area').value.trim();
+  if (!raw) return;
+
+  const lines = raw.split('\n').map(l => l.trim()).filter(l => l);
+  parsedCPLs = [];
+
+  lines.forEach(line => {
+    // Format: "CPL-1: teks..." atau "CPL 1. teks..." atau "1. teks..." atau "1) teks..."
+    const m = line.match(/^(CPL[-\s]?\d+[.:)]?|ILO[-\s]?\d+[.:)]?|\d+[.):])\s*:?\s*/i);
+    if (m) {
+      let code = m[0].replace(/[:.)]\s*$/, '').trim().toUpperCase();
+      // Normalize: "CPL 1" → "CPL-1", "1" → "CPL-1"
+      code = code.replace(/^(\d+)$/, 'CPL-$1').replace(/CPL\s+(\d+)/, 'CPL-$1');
+      const text = line.slice(m[0].length).trim();
+      if (text) parsedCPLs.push({ code, text });
+    } else if (line.length > 10) {
+      // plain paragraph — auto-number
+      parsedCPLs.push({ code: `CPL-${parsedCPLs.length + 1}`, text: line });
+    }
+  });
+
+  renderPastePreview();
+}
+
+function renderPastePreview() {
+  const preview = document.getElementById('paste-preview');
+  if (parsedCPLs.length === 0) {
+    preview.style.display = 'none';
+    return;
+  }
+  preview.style.display = '';
+  preview.innerHTML = `
+    <div style="font-size:0.75rem;color:var(--accent);font-weight:700;margin-bottom:0.4rem;">
+      ✓ ${parsedCPLs.length} CPL terdeteksi:
+    </div>
+    ${parsedCPLs.map((c, i) => `
+      <div class="parsed-cpl-item">
+        <span class="parsed-cpl-badge" contenteditable="false">${escH(c.code)}</span>
+        <span style="flex:1;" contenteditable="true" oninput="parsedCPLs[${i}].text=this.innerText">${escH(c.text)}</span>
+        <button onclick="removeParsedCpl(${i})" style="background:none;border:none;color:#bbb;cursor:pointer;font-size:1rem;flex-shrink:0;">×</button>
+      </div>`).join('')}
+    <button class="btn-add" style="margin-top:0.25rem;" onclick="addParsedCpl()">+ Tambah CPL</button>
+  `;
+}
+
+function removeParsedCpl(i) {
+  parsedCPLs.splice(i, 1);
+  renderPastePreview();
+}
+
+function addParsedCpl() {
+  parsedCPLs.push({ code: `CPL-${parsedCPLs.length + 1}`, text: '' });
+  renderPastePreview();
+  // focus last item
+  setTimeout(() => {
+    const items = document.querySelectorAll('.parsed-cpl-item [contenteditable]');
+    if (items.length) items[items.length-1].focus();
+  }, 50);
+}
+
+
+function addCpl() {
+  cplCount++;
+  const list = document.getElementById('cpl-list');
+  const div = document.createElement('div');
+  div.className = 'cpl-item';
+  div.innerHTML = `
+    <input type="text" class="cpl-code" placeholder="CPL-${cplCount}">
+    <textarea class="cpl-text" rows="2" placeholder="Deskripsi CPL..."></textarea>
+    <button class="btn-remove-cpl" onclick="removeCpl(this)" title="Hapus">×</button>
+  `;
+  list.appendChild(div);
+}
+
+function removeCpl(btn) {
+  const list = document.getElementById('cpl-list');
+  if (list.children.length <= 1) return;
+  btn.closest('.cpl-item').remove();
+}
+
+function getCPLs() {
+  if (currentMode === 'paste') {
+    // also re-read from textarea in case user hasn't clicked parse yet
+    if (parsedCPLs.length === 0) {
+      const raw = document.getElementById('cpl-paste-area').value.trim();
+      if (raw) { parsePaste(); }
+    }
+    return parsedCPLs.filter(c => c.code && c.text);
+  }
+  // manual mode
+  const items = document.querySelectorAll('.cpl-item');
+  const cpls = [];
+  items.forEach(item => {
+    const code = item.querySelector('.cpl-code').value.trim();
+    const text = item.querySelector('.cpl-text').value.trim();
+    if (code && text) cpls.push({ code, text });
+  });
+  return cpls;
+}
+
+
+function setProgress(pct) {
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+function setLoadingMsg(step, sub) {
+  document.getElementById('loading-step-text').textContent = step;
+  document.getElementById('loading-sub').textContent = sub;
+}
+
+// ── Generate ──
+async function generateRPS() {
+  const nama = document.getElementById('matkul_nama').value.trim();
+  const kode = document.getElementById('matkul_kode').value.trim();
+  const cpls = getCPLs();
+
+  if (!nama) { alert('Masukkan nama mata kuliah terlebih dahulu.'); return; }
+  if (!kode) { alert('Masukkan kode mata kuliah terlebih dahulu.'); return; }
+  if (cpls.length === 0) { alert('Tambahkan minimal satu CPL.'); return; }
+
+  // UI: hide placeholder, show loading
+  document.getElementById('placeholder').style.display = 'none';
+  document.getElementById('rps-output').classList.remove('visible');
+  document.getElementById('action-bar').classList.remove('visible');
+  document.getElementById('error-box').classList.remove('visible');
+  document.getElementById('loading').classList.add('active');
+  document.getElementById('btn-generate').disabled = true;
+  setProgress(10);
+
+  const namaEn = document.getElementById('matkul_nama_en').value.trim();
+  const sks = document.getElementById('matkul_sks').value.trim() || '3 (1-2)';
+  const semester = document.getElementById('matkul_semester').value || '5';
+  const prodi = document.getElementById('prodi').value.trim() || 'Program Studi';
+  const institusi = document.getElementById('institusi').value.trim() || 'Perguruan Tinggi';
+  const dosen = document.getElementById('dosen').value.trim();
+  const prasyarat = document.getElementById('prasyarat').value.trim();
+  const bahanKajian = document.getElementById('bahan_kajian').value.trim();
+  const jumlahMinggu = parseInt(document.getElementById('jumlah_minggu').value) || 14;
+  const referensi = document.getElementById('referensi').value.trim();
+
+  const prompt = buildPrompt({
+    nama, namaEn, kode, sks, semester, prodi, institusi, dosen, prasyarat,
+    bahanKajian, jumlahMinggu, referensi, cpls
+  });
+
+  setLoadingMsg('Menghubungkan ke AI…', 'Mempersiapkan data RPS');
+  setProgress(20);
+
+  try {
+    setLoadingMsg('AI sedang menyusun RPS…', 'Menghasilkan tujuan belajar dan bahan kajian');
+    setProgress(40);
+
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 4000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+
+    setProgress(70);
+    setLoadingMsg('Memproses hasil…', 'Menyusun tabel mingguan');
+
+    const data = await response.json();
+    if (data.error) throw new Error(data.error.message);
+
+    const text = data.content.map(c => c.text || '').join('');
+    setProgress(90);
+
+    const clean = text.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+    let rpsData;
+    try {
+      rpsData = JSON.parse(clean);
+    } catch(e) {
+      throw new Error('Format JSON tidak valid dari AI. Coba lagi.');
+    }
+
+    setProgress(100);
+    setLoadingMsg('Selesai!', '');
+
+    setTimeout(() => {
+      document.getElementById('loading').classList.remove('active');
+      renderRPS(rpsData, { nama, namaEn, kode, sks, semester, prodi, institusi, dosen, cpls });
+      setProgress(0);
+      document.getElementById('btn-generate').disabled = false;
+    }, 400);
+
+  } catch(err) {
+    document.getElementById('loading').classList.remove('active');
+    document.getElementById('btn-generate').disabled = false;
+    document.getElementById('placeholder').style.display = 'flex';
+    setProgress(0);
+    const eb = document.getElementById('error-box');
+    eb.textContent = '⚠ Error: ' + err.message;
+    eb.classList.add('visible');
+  }
+}
+
+function buildPrompt(d) {
+  const cplText = d.cpls.map(c => `- ${c.code}: ${c.text}`).join('\n');
+  const bahanKajianText = d.bahanKajian
+    ? `Bahan kajian yang diinginkan:\n${d.bahanKajian}`
+    : 'Tentukan bahan kajian yang relevan dengan mata kuliah.';
+  const refText = d.referensi
+    ? `Referensi yang diberikan:\n${d.referensi}`
+    : 'Buat 5-6 referensi buku/jurnal yang relevan (format APA, tahun terbaru).';
+
+  return `Kamu adalah pakar penyusunan kurikulum perguruan tinggi vokasi di Indonesia. Buat Rencana Pembelajaran Semester (RPS) lengkap berformat JSON sesuai standar Kemendikbud/OBE.
+
+IDENTITAS MATA KULIAH:
+- Nama: ${d.nama}${d.namaEn ? ` (${d.namaEn})` : ''}
+- Kode: ${d.kode}
+- SKS: ${d.sks}
+- Semester: ${d.semester}
+- Program Studi: ${d.prodi}
+- Institusi: ${d.institusi}
+- Dosen: ${d.dosen || 'Dosen Pengampu'}
+- Prasyarat: ${d.prasyarat || '-'}
+
+CAPAIAN PEMBELAJARAN LULUSAN (CPL):
+${cplText}
+
+${bahanKajianText}
+
+${refText}
+
+INSTRUKSI:
+1. Buat Tujuan Belajar (TB) yang diturunkan langsung dari CPL (2-4 TB, setiap TB mencakup satu atau lebih CPL)
+2. Distribusikan topik ke ${d.jumlahMinggu} minggu (+ minggu 8 UTS + minggu 16 UAS)
+3. Setiap minggu (kelompok minggu boleh digabung untuk topik berat) harus punya: kemampuan akhir, bahan kajian, metode pembelajaran, pengalaman belajar, kriteria penilaian, indikator penilaian, dan bobot (%)
+4. Total bobot seluruh minggu: UTS 15%, UAS 15%, sisanya 70% dibagi ke tugas/CM/proyek
+5. Deskripsi singkat mata kuliah dalam bahasa Indonesia dan Inggris
+6. Evaluasi pembelajaran: CM (Aktivitas Partisipatif/case method), TG (Tugas), PR (Proyek jika relevan), UTS, UAS
+7. Rubrik penilaian untuk setiap evaluasi
+
+Kembalikan HANYA JSON valid dengan struktur berikut (tidak ada teks lain):
+{
+  "deskripsi_id": "...",
+  "deskripsi_en": "...",
+  "tujuan_belajar": [
+    { "kode": "TB X.1", "cpl_ref": ["CPL-1"], "deskripsi": "..." }
+  ],
+  "bahan_kajian": ["topik 1", "topik 2"],
+  "referensi": ["Ref 1 format APA", "Ref 2"],
+  "minggu": [
+    {
+      "minggu": "1",
+      "kemampuan_akhir": "...",
+      "bahan_kajian": "...",
+      "metode": "Bauran (offline/online); Kuliah; CTL; Diskusi",
+      "waktu": "TB:1x1x50' PT:1x1x60' M:1x1x60'",
+      "pengalaman_belajar": ["..."],
+      "kriteria_penilaian": "Ketepatan dan penguasaan",
+      "bentuk_penilaian": "Aktivitas Partisipatif (case method)",
+      "indikator": ["..."],
+      "kode_eval": "CM1",
+      "bobot": "3 (CM1)"
+    }
+  ],
+  "evaluasi": [
+    {
+      "no": 1,
+      "basis": "Aktivitas Partisipatif (case method)",
+      "komponen": ["Keaktifan","Kecakapan pembelajaran","Literasi","Solusi"],
+      "deskripsi_id": "...",
+      "deskripsi_en": "...",
+      "bobot": 31
+    }
+  ],
+  "rubrik": [
+    {
+      "kode": "CM1",
+      "minggu": "1",
+      "kemampuan": ["..."],
+      "basis": "Aktivitas Partisipatif (case method)",
+      "bobot_persen": 3,
+      "items": [
+        {"item":"Keaktifan","kriteria":"...","bobot":20},
+        {"item":"Kecakapan Pembelajaran","kriteria":"...","bobot":20},
+        {"item":"Literasi","kriteria":"...","bobot":30},
+        {"item":"Solusi","kriteria":"...","bobot":30}
+      ]
+    }
+  ]
+}`;
+}
+
+// ── Render ──
+function renderRPS(d, meta) {
+  const out = document.getElementById('rps-output');
+  const namaEn = meta.namaEn ? ` <em style="font-weight:400;font-size:1.2rem;">(${meta.namaEn})</em>` : '';
+
+  // Header
+  let html = `
+  <div class="rps-header-card">
+    <div class="rps-institution">${escH(meta.institusi)} · ${escH(meta.prodi)}</div>
+    <div class="rps-title">${escH(meta.nama)}${namaEn}</div>
+    <div class="rps-subtitle">Rencana Pembelajaran Semester (RPS)</div>
+    <div class="rps-meta-grid">
+      <div class="meta-item"><div class="meta-key">Kode</div><div class="meta-val">${escH(meta.kode)}</div></div>
+      <div class="meta-item"><div class="meta-key">SKS</div><div class="meta-val">${escH(meta.sks)}</div></div>
+      <div class="meta-item"><div class="meta-key">Semester</div><div class="meta-val">${escH(meta.semester)}</div></div>
+      <div class="meta-item"><div class="meta-key">Dosen</div><div class="meta-val" style="font-size:0.75rem;">${escH(meta.dosen||'—').replace(/\n/g,'<br>')}</div></div>
+    </div>
+  </div>`;
+
+  // Deskripsi
+  html += `
+  <div class="section-card">
+    <div class="section-card-head"><h3>Deskripsi Mata Kuliah</h3></div>
+    <div class="section-card-body">
+      <p style="margin-bottom:0.5rem;font-size:0.85rem;">${escH(d.deskripsi_id)}</p>
+      <p style="font-size:0.82rem;color:#666;font-style:italic;">${escH(d.deskripsi_en)}</p>
+    </div>
+  </div>`;
+
+  // CPL
+  html += `<div class="section-card">
+    <div class="section-card-head"><h3>Capaian Pembelajaran Lulusan (CPL)</h3></div>
+    <div class="section-card-body">`;
+  meta.cpls.forEach(c => {
+    html += `<div class="cpl-display-item">
+      <span class="cpl-badge">${escH(c.code)}</span>
+      <span class="cpl-desc">${escH(c.text)}</span>
+    </div>`;
+  });
+  html += `</div></div>`;
+
+  // Tujuan Belajar
+  html += `<div class="section-card">
+    <div class="section-card-head"><h3>Tujuan Belajar (TB)</h3></div>
+    <div class="section-card-body">`;
+  (d.tujuan_belajar || []).forEach(tb => {
+    html += `<div class="tb-item">
+      <div class="tb-code">${escH(tb.kode)} <span style="color:#aaa;font-weight:400;">→ ${(tb.cpl_ref||[]).join(', ')}</span></div>
+      <div>${escH(tb.deskripsi)}</div>
+    </div>`;
+  });
+  html += `</div></div>`;
+
+  // Bahan Kajian
+  html += `<div class="section-card">
+    <div class="section-card-head"><h3>Bahan Kajian</h3></div>
+    <div class="section-card-body"><div class="chip-list">`;
+  (d.bahan_kajian || []).forEach(b => { html += `<span class="chip">${escH(b)}</span>`; });
+  html += `</div></div></div>`;
+
+  // Tabel Mingguan
+  html += `<div class="section-card">
+    <div class="section-card-head"><h3>Rencana Pembelajaran per Minggu</h3><span class="section-tag">16 Minggu</span></div>
+    <div class="section-card-body" style="padding:0;overflow-x:auto;">
+      <table class="week-table">
+        <thead>
+          <tr>
+            <th>Mg</th>
+            <th>Kemampuan Akhir</th>
+            <th>Bahan Kajian</th>
+            <th>Metode</th>
+            <th>Pengalaman Belajar</th>
+            <th>Penilaian</th>
+            <th>Bobot</th>
+          </tr>
+        </thead>
+        <tbody>`;
+
+  (d.minggu || []).forEach(m => {
+    const isSpecial = m.minggu === '8' || m.minggu === '16';
+    if (isSpecial) {
+      const label = m.minggu === '8' ? 'UJIAN TENGAH SEMESTER (UTS)' : 'UJIAN AKHIR SEMESTER (UAS)';
+      html += `<tr class="week-special">
+        <td class="week-num">${m.minggu}</td>
+        <td colspan="5">${label}</td>
+        <td>${escH(m.bobot||'15%')}</td>
+      </tr>`;
+    } else {
+      const pengalaman = Array.isArray(m.pengalaman_belajar)
+        ? m.pengalaman_belajar.map(p=>`<li>${escH(p)}</li>`).join('')
+        : escH(m.pengalaman_belajar||'');
+      html += `<tr>
+        <td class="week-num">${escH(m.minggu)}</td>
+        <td style="min-width:180px;">${escH(m.kemampuan_akhir||'')}</td>
+        <td style="min-width:130px;">${escH(m.bahan_kajian||'')}</td>
+        <td style="min-width:130px;font-size:0.76rem;">${escH(m.metode||'')}</td>
+        <td style="min-width:160px;"><ul style="margin:0;padding-left:1rem;font-size:0.78rem;">${pengalaman}</ul></td>
+        <td style="min-width:140px;font-size:0.76rem;">
+          <div>${escH(m.kriteria_penilaian||'')}</div>
+          <div style="color:var(--accent);font-size:0.72rem;margin-top:2px;">${escH(m.bentuk_penilaian||'')}</div>
+        </td>
+        <td style="white-space:nowrap;"><span class="bobot-pill">${escH(m.bobot||'')}</span></td>
+      </tr>`;
+    }
+  });
+  html += `</tbody></table></div></div>`;
+
+  // Rencana Evaluasi
+  html += `<div class="section-card">
+    <div class="section-card-head"><h3>Rencana Evaluasi</h3></div>
+    <div class="section-card-body" style="padding:0;overflow-x:auto;">
+      <table class="eval-table">
+        <thead><tr><th>No</th><th>Basis Evaluasi</th><th>Komponen</th><th>Deskripsi</th><th>Bobot</th></tr></thead>
+        <tbody>`;
+  (d.evaluasi||[]).forEach((ev,i) => {
+    const komp = Array.isArray(ev.komponen) ? ev.komponen.join(', ') : ev.komponen;
+    html += `<tr>
+      <td>${escH(String(ev.no||i+1))}</td>
+      <td style="font-weight:600;">${escH(ev.basis||'')}</td>
+      <td style="font-size:0.78rem;">${escH(komp||'')}</td>
+      <td style="font-size:0.78rem;">${escH(ev.deskripsi_id||ev.deskripsi||'')}</td>
+      <td><span class="bobot-pill">${escH(String(ev.bobot||''))}%</span></td>
+    </tr>`;
+  });
+  html += `</tbody></table></div></div>`;
+
+  // Referensi
+  html += `<div class="section-card">
+    <div class="section-card-head"><h3>Daftar Referensi</h3></div>
+    <div class="section-card-body">
+      <ol class="ref-list">`;
+  (d.referensi||[]).forEach(r => { html += `<li>${escH(r)}</li>`; });
+  html += `</ol></div></div>`;
+
+  // Rubrik (collapsed summary)
+  if ((d.rubrik||[]).length > 0) {
+    html += `<div class="section-card">
+      <div class="section-card-head"><h3>Rubrik Penilaian</h3><span class="section-tag">${d.rubrik.length} Evaluasi</span></div>
+      <div class="section-card-body">`;
+
+    d.rubrik.forEach(r => {
+      html += `
+      <details style="margin-bottom:0.75rem;border:1px solid var(--rule);border-radius:6px;overflow:hidden;">
+        <summary style="padding:0.6rem 1rem;cursor:pointer;background:var(--paper-warm);font-size:0.83rem;font-weight:600;list-style:none;display:flex;align-items:center;gap:0.5rem;">
+          <span class="bobot-pill" style="background:#e8f4fd;color:#1a6fc4;">${escH(r.kode||'')}</span>
+          Minggu ${escH(r.minggu||'')} · ${escH(r.basis||'')} · <span style="color:var(--accent);">${r.bobot_persen}%</span>
+        </summary>
+        <div style="padding:0.75rem 1rem;">
+          <div style="font-size:0.8rem;margin-bottom:0.5rem;color:var(--ink-soft);">Kemampuan akhir:</div>
+          <ul style="margin:0 0 0.75rem 1rem;font-size:0.82rem;">
+            ${(r.kemampuan||[]).map(k=>`<li>${escH(k)}</li>`).join('')}
+          </ul>
+          <table style="width:100%;border-collapse:collapse;font-size:0.8rem;">
+            <thead><tr>
+              <th style="text-align:left;padding:0.4rem 0.5rem;background:var(--ink);color:#fff;font-size:0.72rem;">Item</th>
+              <th style="text-align:left;padding:0.4rem 0.5rem;background:var(--ink);color:#fff;font-size:0.72rem;">Kriteria</th>
+              <th style="padding:0.4rem 0.5rem;background:var(--ink);color:#fff;font-size:0.72rem;">Bobot</th>
+            </tr></thead>
+            <tbody>
+              ${(r.items||[]).map(it=>`<tr>
+                <td style="padding:0.4rem 0.5rem;border-bottom:1px solid var(--paper-warm);font-weight:600;">${escH(it.item||'')}</td>
+                <td style="padding:0.4rem 0.5rem;border-bottom:1px solid var(--paper-warm);">${escH(it.kriteria||'')}</td>
+                <td style="padding:0.4rem 0.5rem;border-bottom:1px solid var(--paper-warm);text-align:center;">${it.bobot||''}%</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </details>`;
+    });
+
+    html += `</div></div>`;
+  }
+
+  out.innerHTML = html;
+  out.classList.add('visible');
+  document.getElementById('action-bar').classList.add('visible');
+  out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function escH(s) {
+  if (!s) return '';
+  return String(s)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+function printRPS() { window.print(); }
+
+function copyRPS() {
+  const text = document.getElementById('rps-output').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    alert('Teks RPS berhasil disalin!');
+  });
+}
+
+function resetAll() {
+  document.getElementById('rps-output').classList.remove('visible');
+  document.getElementById('action-bar').classList.remove('visible');
+  document.getElementById('error-box').classList.remove('visible');
+  document.getElementById('placeholder').style.display = 'flex';
+}
+</script>
+</body>
+</html>
